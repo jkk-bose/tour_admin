@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import status_badge with context %}
+{% block title %}Дашборд{% endblock %}
+{% block breadcrumb %}Дашборд{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><span class="eyebrow">Обзор бизнеса</span><h1>Панель администратора</h1><p>Актуальные показатели продаж и работы с турпакетами.</p></div>
+  <a class="button primary" href="{{ url_for('admin.tour_create') }}"><span>＋</span>Добавить тур</a>
+</div>
+<section class="metrics-grid">
+  <article class="metric-card accent"><div class="metric-icon">₽</div><div><span>Выручка</span><strong>{{ stats.revenue|money }}</strong><small>Подтверждённые и оплаченные</small></div><span class="metric-trend">↗ продажи</span></article>
+  <article class="metric-card"><div class="metric-icon mint">✈</div><div><span>Активные туры</span><strong>{{ stats.active_tours }} <i>/ {{ stats.tours_count }}</i></strong><small>Турпакеты в каталоге</small></div><a href="{{ url_for('admin.tours_list') }}" class="metric-link">Каталог →</a></article>
+  <article class="metric-card"><div class="metric-icon blue">▤</div><div><span>Всего заявок</span><strong>{{ stats.bookings_count }}</strong><small>{{ stats.new_bookings }} новых обращений</small></div><a href="{{ url_for('admin.bookings_list') }}" class="metric-link">Обработать →</a></article>
+  <article class="metric-card"><div class="metric-icon violet">♙</div><div><span>Пользователи</span><strong>{{ stats.users_count }}</strong><small>Клиенты и сотрудники</small></div><a href="{{ url_for('admin.users_list') }}" class="metric-link">Управление →</a></article>
+</section>
+<div class="dashboard-grid">
+  <section class="panel chart-panel">
+    <div class="panel-heading"><div><h2>Динамика продаж</h2><p>Выручка за последние 6 месяцев</p></div><span class="soft-badge">₽ RUB</span></div>
+    <div class="bar-chart" role="img" aria-label="Диаграмма продаж за шесть месяцев">
+      {% for item in stats.sales %}<div class="bar-column"><span class="bar-value">{{ item.amount|money }}</span><div class="bar-track"><div class="bar" style="height: {{ item.height }}%"></div></div><span>{{ item.label }}</span></div>{% endfor %}
+    </div>
+  </section>
+  <section class="panel status-panel">
+    <div class="panel-heading"><div><h2>Статусы заявок</h2><p>Распределение обращений</p></div></div>
+    <div class="status-overview">
+      {% set total = stats.bookings_count if stats.bookings_count else 1 %}
+      {% set paid_percent = (stats.status_counts.get('paid', 0) / total * 100)|round(0, 'floor')|int %}
+      {% set confirmed_percent = (stats.status_counts.get('confirmed', 0) / total * 100)|round(0, 'floor')|int %}
+      {% set new_percent = (stats.status_counts.get('new', 0) / total * 100)|round(0, 'floor')|int %}
+      <div class="donut" style="--paid: {{ paid_percent }}%; --confirmed: {{ paid_percent + confirmed_percent }}%; --new: {{ paid_percent + confirmed_percent + new_percent }}%"><div><strong>{{ stats.bookings_count }}</strong><span>заявок</span></div></div>
+      <div class="legend">
+        <div><i class="paid"></i><span>Оплачены</span><strong>{{ stats.status_counts.get('paid', 0) }}</strong></div>
+        <div><i class="confirmed"></i><span>Подтверждены</span><strong>{{ stats.status_counts.get('confirmed', 0) }}</strong></div>
+        <div><i class="new"></i><span>Новые</span><strong>{{ stats.status_counts.get('new', 0) }}</strong></div>
+        <div><i class="cancelled"></i><span>Отменены</span><strong>{{ stats.status_counts.get('cancelled', 0) }}</strong></div>
+      </div>
+    </div>
+  </section>
+</div>
+<div class="dashboard-grid bottom-grid">
+  <section class="panel">
+    <div class="panel-heading"><div><h2>Последние заявки</h2><p>Новые обращения клиентов</p></div><a href="{{ url_for('admin.bookings_list') }}">Все заявки →</a></div>
+    <div class="table-wrap"><table><thead><tr><th>Заявка</th><th>Клиент</th><th>Тур</th><th>Сумма</th><th>Статус</th></tr></thead><tbody>{% for booking in stats.recent_bookings %}<tr><td><strong>{{ booking.reference }}</strong><small>{{ booking.created_at.strftime('%d.%m.%Y') }}</small></td><td>{{ booking.customer_name }}</td><td class="tour-cell">{{ booking.tour.title }}</td><td><strong>{{ booking.total_amount|money }}</strong></td><td>{{ status_badge(booking.status) }}</td></tr>{% endfor %}</tbody></table></div>
+  </section>
+  <section class="panel popular-panel">
+    <div class="panel-heading"><div><h2>Популярные направления</h2><p>По количеству заявок</p></div></div>
+    <div class="popular-list">{% for tour, count in stats.top_tours %}<a href="{{ url_for('admin.tour_edit', tour_id=tour.id) }}"><span class="destination-number">0{{ loop.index }}</span><span><strong>{{ tour.title }}</strong><small>{{ tour.destination }} · {{ tour.duration_days }} дней</small></span><b>{{ count }} <small>заявок</small></b></a>{% endfor %}</div>
+  </section>
+</div>
+{% endblock %}

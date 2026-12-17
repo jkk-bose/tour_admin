@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Вход · ТурПлан</title>
+  <link rel="icon" href="{{ url_for('static', filename='img/favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body class="login-page">
+  <section class="login-visual">
+    <div class="login-brand"><span class="brand-mark">✈</span><strong>ТурПлан</strong></div>
+    <div class="login-visual-copy"><span class="eyebrow light">Единое пространство туроператора</span><h1>Управляйте путешествиями.<br><em>Вдохновляйте людей.</em></h1><p>Туры, заявки, продажи и команда — в одной надёжной информационной системе.</p></div>
+    <div class="login-route"><span>LED</span><i></i><b>✈</b><i></i><span>World</span></div>
+    <small>© 2026 ТурПлан · Учебный проект</small>
+  </section>
+  <main class="login-panel">
+    <div class="login-box">
+      <span class="eyebrow">Панель администратора</span>
+      <h2>С возвращением!</h2>
+      <p class="muted">Введите учётные данные для входа в систему.</p>
+      {% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}{% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}{% endif %}{% endwith %}
+      <form method="post" class="login-form">
+        {{ form.hidden_tag() }}
+        <div class="form-group {{ 'has-error' if form.login.errors }}">{{ form.login.label }}<div class="input-with-icon"><span>♙</span>{{ form.login(class="form-control", placeholder="Введите логин", autocomplete="username", autofocus=true) }}</div>{% for error in form.login.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>
+        <div class="form-group {{ 'has-error' if form.password.errors }}">{{ form.password.label }}<div class="input-with-icon"><span>◇</span>{{ form.password(class="form-control", placeholder="Введите пароль", autocomplete="current-password") }}<button type="button" data-password-toggle aria-label="Показать пароль">◉</button></div>{% for error in form.password.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>
+        <button class="button primary wide" type="submit">Войти в систему <span>→</span></button>
+      </form>
+      <div class="demo-credentials"><strong>Демонстрационный доступ</strong><span>Логин: <code>admin</code> · Пароль: <code>Admin123!</code></span></div>
+      <p class="security-note">⌾ Соединение защищено. Пароли хранятся в виде криптографического хэша.</p>
+    </div>
+  </main>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

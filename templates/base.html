@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Панель администратора туроператора ТурПлан">
+  <title>{% block title %}Панель администратора{% endblock %} · ТурПлан</title>
+  <link rel="icon" href="{{ url_for('static', filename='img/favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="{{ url_for('admin.dashboard') }}" aria-label="ТурПлан — на главную">
+      <span class="brand-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15.5 13.8 12V5.8a1.8 1.8 0 0 0-3.6 0V12L3 15.5v2l7.2-2v3.7l-2.4 1.5v1.1l4.2-.8 4.2.8v-1.1l-2.4-1.5v-3.7l7.2 2z"/></svg></span>
+      <span><strong>ТурПлан</strong><small>travel management</small></span>
+    </a>
+    <div class="sidebar-caption">Рабочее пространство</div>
+    <nav class="main-nav" aria-label="Основная навигация">
+      <a class="{{ 'active' if active_page == 'dashboard' }}" href="{{ url_for('admin.dashboard') }}"><span class="nav-icon">⌁</span>Дашборд</a>
+      <a class="{{ 'active' if active_page == 'tours' }}" href="{{ url_for('admin.tours_list') }}"><span class="nav-icon">✈</span>Турпакеты</a>
+      <a class="{{ 'active' if active_page == 'bookings' }}" href="{{ url_for('admin.bookings_list') }}"><span class="nav-icon">▤</span>Заявки и продажи</a>
+    </nav>
+    <div class="sidebar-caption">Администрирование</div>
+    <nav class="main-nav" aria-label="Администрирование">
+      <a class="{{ 'active' if active_page == 'users' }}" href="{{ url_for('admin.users_list') }}"><span class="nav-icon">♙</span>Пользователи</a>
+      <a class="{{ 'active' if active_page == 'managers' }}" href="{{ url_for('admin.managers_list') }}"><span class="nav-icon">♧</span>Менеджеры</a>
+      <a class="{{ 'active' if active_page == 'roles' }}" href="{{ url_for('admin.roles_list') }}"><span class="nav-icon">◇</span>Роли и доступ</a>
+      <a class="{{ 'active' if active_page == 'logs' }}" href="{{ url_for('admin.logs_list') }}"><span class="nav-icon">↺</span>Журнал действий</a>
+    </nav>
+    <div class="sidebar-help">
+      <span class="help-dot"></span>
+      <strong>Учебный стенд</strong>
+      <p>Flask · SQLAlchemy<br>MySQL · Jinja2</p>
+    </div>
+  </aside>
+  <div class="content-shell">
+    <header class="topbar">
+      <button class="menu-button" type="button" data-menu aria-label="Открыть меню">☰</button>
+      <div class="breadcrumb">ТурПлан <span>/</span> {% block breadcrumb %}Панель администратора{% endblock %}</div>
+      <div class="profile">
+        <span class="profile-avatar">{{ current_user.full_name.split()[0][0] if current_user.is_authenticated else 'А' }}</span>
+        <span class="profile-text"><strong>{{ current_user.full_name }}</strong><small>{{ current_user.role.title }}</small></span>
+        <form method="post" action="{{ url_for('admin.logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="icon-button" type="submit" title="Выйти" aria-label="Выйти">↗</button>
+        </form>
+      </div>
+    </header>
+    <main class="main-content">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}<div class="flash-stack" aria-live="polite">{% for category, message in messages %}<div class="flash {{ category }}"><span>{{ '✓' if category == 'success' else '!' }}</span>{{ message }}<button type="button" data-dismiss aria-label="Закрыть">×</button></div>{% endfor %}</div>{% endif %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </main>
+    <footer class="footer">ТурПлан · ПМ.05 Проектирование и разработка информационных систем <span>Кулаков И. Н. · 2026</span></footer>
+  </div>
+</div>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

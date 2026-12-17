@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import render_field %}
+{% block title %}{{ 'Редактирование тура' if tour else 'Новый тур' }}{% endblock %}{% block breadcrumb %}<a href="{{ url_for('admin.tours_list') }}">Турпакеты</a> / {{ 'Редактирование' if tour else 'Новый тур' }}{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow">Карточка туристического продукта</span><h1>{{ 'Редактирование тура' if tour else 'Новый турпакет' }}</h1><p>{{ 'Обновите параметры и сохраните изменения.' if tour else 'Заполните информацию для публикации предложения.' }}</p></div><a class="button secondary" href="{{ url_for('admin.tours_list') }}">← К списку туров</a></div>
+<form method="post" class="entity-form">{{ form.hidden_tag() }}
+  <div class="form-layout"><section class="panel form-panel"><div class="panel-heading"><div><h2>Основная информация</h2><p>Название, направление и описание тура</p></div></div><div class="form-grid two">{{ render_field(form.title) }}{{ render_field(form.destination) }}</div>{{ render_field(form.description) }}<div class="form-grid three">{{ render_field(form.duration_days) }}{{ render_field(form.price) }}{{ render_field(form.seats) }}</div></section>
+  <aside><section class="panel form-panel"><div class="panel-heading"><div><h2>Публикация</h2><p>Доступность и представление</p></div></div>{{ render_field(form.departure_date) }}{{ render_field(form.image_url, 'Ссылка на фотографию направления') }}<label class="switch-row">{{ form.is_active(class="switch-input") }}<span class="switch"></span><span><strong>Тур опубликован</strong><small>Отображается в каталоге</small></span></label></section><section class="panel form-actions"><button class="button primary wide" type="submit">{{ 'Сохранить изменения' if tour else 'Создать турпакет' }}</button><a class="button ghost wide" href="{{ url_for('admin.tours_list') }}">Отмена</a></section></aside></div>
+</form>
+{% endblock %}

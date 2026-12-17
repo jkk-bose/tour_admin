@@ -1,0 +1,10 @@
+{
+  "name": "tour-operator-admin",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Flask admin panel for a tour operator",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "test": "python3 -m pytest -q"
+  }
+}

@@ -1,0 +1,23 @@
+{% macro render_field(field, hint=None) %}
+<div class="form-group {{ 'has-error' if field.errors }}">
+  {{ field.label }}
+  {{ field(class="form-control", placeholder=field.label.text) }}
+  {% if hint %}<small class="form-hint">{{ hint }}</small>{% endif %}
+  {% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+</div>
+{% endmacro %}
+
+{% macro status_badge(status) %}<span class="badge status-{{ status }}"><i></i>{{ status_labels.get(status, status) }}</span>{% endmacro %}
+
+{% macro pager(pagination) %}
+{% if pagination.pages > 1 %}
+<nav class="pagination" aria-label="Пагинация">
+  <span>Показано {{ pagination.items|length }} из {{ pagination.total }}</span>
+  <div>
+    {% if pagination.has_prev %}<a href="{{ url_for(request.endpoint, page=pagination.prev_num, q=request.args.get('q'), status=request.args.get('status'), role_id=request.args.get('role_id'), entity=request.args.get('entity')) }}" aria-label="Предыдущая страница">←</a>{% endif %}
+    {% for number in pagination.iter_pages() %}{% if number %}{% if number == pagination.page %}<b>{{ number }}</b>{% else %}<a href="{{ url_for(request.endpoint, page=number, q=request.args.get('q'), status=request.args.get('status'), role_id=request.args.get('role_id'), entity=request.args.get('entity')) }}">{{ number }}</a>{% endif %}{% else %}<i>…</i>{% endif %}{% endfor %}
+    {% if pagination.has_next %}<a href="{{ url_for(request.endpoint, page=pagination.next_num, q=request.args.get('q'), status=request.args.get('status'), role_id=request.args.get('role_id'), entity=request.args.get('entity')) }}" aria-label="Следующая страница">→</a>{% endif %}
+  </div>
+</nav>
+{% endif %}
+{% endmacro %}
